@@ -137,7 +137,7 @@
     .side-panel.collapsed .snav-sub{display:none !important;}
     .side-panel.collapsed .snav-item{justify-content:center;padding:10px 0;}
     .side-panel.collapsed .snav-toggle-btn{justify-content:center;padding:8px 0;}
-    .page-wrapper{max-width:1400px;margin:0 auto;padding:28px 24px 40px;}
+    .page-wrapper{max-width:100%;margin:0;padding:28px 24px 40px;}
     .page-banner{background:linear-gradient(135deg,#002A86 0%,#1B90FF 100%);border-radius:var(--radius);
       padding:24px 28px;margin-bottom:24px;color:#FFF;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
       background-size:400% 400%;animation:banner-colors 40s ease infinite;}
@@ -4582,6 +4582,33 @@ ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:1
   }catch(e){console.warn('[EMAIL] Notification error:',e.message);}
 }
 
+
+/* ── 4-hour schedule window validation ──────────────────────────────
+   Splits the schedule string on the en-dash (–), takes the start
+   time, converts to minutes-from-midnight.
+   12 AM = 0, 12 PM = 720. Circular diff handles midnight wrap.
+   ─────────────────────────────────────────────────────────────────── */
+function _parseSchedStart(sched){
+  if(!sched)return null;
+  const parts=sched.split(/\s*[–\-]\s*/);
+  const t=(parts[0]||'').trim();
+  if(!t)return null;
+  const m=t.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+  if(!m)return null;
+  let h=parseInt(m[1]),mn=parseInt(m[2]);
+  const ap=m[3].toUpperCase();
+  if(ap==='AM'&&h===12)h=0;
+  if(ap==='PM'&&h!==12)h+=12;
+  return h*60+mn;
+}
+function _schedWindowOk(origSched,reqSched){
+  const oMin=_parseSchedStart(origSched);
+  const rMin=_parseSchedStart(reqSched);
+  if(oMin===null||rMin===null)return true; // can't parse → allow
+  const diff=Math.abs(oMin-rMin);
+  return Math.min(diff,1440-diff)<=240; // ≤ 4 hours circular
+}
+
 async function submitSSRequest(){
   if(!currentUserRole){showToast("Not authorized to submit requests.");return;}
   if(!ssSiteIdCache){showToast("Data not ready. Please wait for the list to finish loading.");return;}
@@ -4615,6 +4642,18 @@ async function submitSSRequest(){
     const el=document.getElementById("arfReason");
     if(el){el.style.border="2px solid #CC0000";el.focus();el.addEventListener("input",()=>{el.style.border="";},{ once:true });}
     return;
+  }
+  /* 4-hour window check — skip for WFM filing on behalf */
+  if(!isWFM()){
+    const _origSV=document.getElementById("arfOrigSched")?.value.trim()||"";
+    const _reqSV =document.getElementById("arfReqSched")?.value.trim()||"";
+    if(_origSV&&_reqSV&&!_schedWindowOk(_origSV,_reqSV)){
+      msg.textContent="⚠ Warning! Outside of the 4-hour window. The requested schedule must be within 4 hours of the original schedule.";
+      msg.style.color="#CC0000";
+      const _rEl=document.getElementById("arfReqSched");
+      if(_rEl){_rEl.style.border="2px solid #CC0000";_rEl.focus();_rEl.addEventListener("change",()=>{_rEl.style.border="";},{once:true});}
+      btn.disabled=false;return;
+    }
   }
   // Block agents from re-filing over an existing active request (edit prevention)
   if(currentUserRole==='agent'){
@@ -5383,6 +5422,7 @@ function applyViewPreview(){
 
   // Apply simulated identity
   currentUserRole=role;currentUserEmail=email;currentUserName=person.name||email;
+  currentUserFunction=person.funcRaw||'';
 
   _applyRLSToLeaveData();
   _applyRLSToSSData();
