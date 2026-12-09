@@ -2403,6 +2403,24 @@ async function getListItems(siteId,listId,sel) {
 
 /* ══════════════ CSV HELPERS (EKX callRpc) ══════════════ */
 // File downloads are routed through the callRpc proxy which handles SharePoint redirects.
+
+/* ── Name Aliases ────────────────────────────────────────────────────────
+   Maps alternate name spellings (lowercase) → canonical display name.
+   Applied at CSV parse time so all entitlement, expiring credits, and
+   leave record calculations automatically consolidate the person.
+   Add a new entry whenever a name appears inconsistently in the CSV.
+   ─────────────────────────────────────────────────────────────────────── */
+const NAME_ALIASES = {
+  "rizon, charme":     "Rizon, Charme Joy",   // same person — older records use short name
+  // "last, first":    "Last, First Middle",   // template for future aliases
+};
+
+/** Returns the canonical name for a given display name, or the original if no alias. */
+function _normalizeName(name){
+  if(!name)return name;
+  return NAME_ALIASES[name.toLowerCase().trim()]||name;
+}
+
 async function fetchCSVFile(filename){
   const path=`/v1.0/sites/${siteIdCache}/drive/root:/${CSV_FOLDER}/${filename}:/content`;
   const res=await _callGraph(`https://graph.microsoft.com${path}`,"GET");
@@ -2630,7 +2648,7 @@ async function loadData() {
     const rlsDataByName={};
     Object.values(rlsData).forEach(r=>{if(r.name) rlsDataByName[r.name.toLowerCase().trim()]=r;});
     function mapCSVLeave(row){
-      const nm=(row['Name']||'').trim();const grp=(row['Group']||'').trim();
+      const nm=_normalizeName((row['Name']||'').trim());const grp=(row['Group']||'').trim();
       const rlsM=rlsDataByName[nm.toLowerCase()]||null;
       const aEmail=rlsM?rlsM.email:'';
       const recYear=parseYear(row['Date']||'');
@@ -2650,13 +2668,13 @@ async function loadData() {
     // _inRLS: if rlsData is empty (parse issue), fall back to group-only filter so records still appear
     const rlsHasData=Object.keys(rlsDataByName).length>0;
     if(!rlsHasData) console.warn('[LEAVE] rlsDataByName is empty — RLS name-match skipped, filtering by group only');
-    const _inRLS=row=>!rlsHasData||!!rlsDataByName[(row['Name']||'').trim().toLowerCase()];
+    const _inRLS=row=>!rlsHasData||!!rlsDataByName[_normalizeName((row['Name']||'').trim()).toLowerCase()];
     allLeaveData=csvRows.filter(row=>{const g=(row['Group']||'').trim();const st=(row['Status']||'').trim().toLowerCase();return (st==='approved'||st.includes('birthday'))&&(g==='USD'||g==='APA')&&_inRLS(row);}).map(mapCSVLeave).filter(r=>r.tlEmail);
     allAdminData=csvRows.filter(row=>{const g=(row['Group']||'').trim();const st=(row['Status']||'').trim().toLowerCase();return st==='pending'&&(g==='USD'||g==='APA')&&_inRLS(row);}).map(mapCSVLeave).filter(r=>r.tlEmail);
     allFullData=csvRows.filter(row=>{const g=(row['Group']||'').trim();const st=(row['Status']||'').trim();return (g==='USD'||g==='APA')&&st&&_inRLS(row);}).map(mapCSVLeave).filter(r=>r.tlEmail);
     allCalendarData=csvRows.filter(row=>{const g=(row['Group']||'').trim();const st=(row['Status']||'').trim();return (g==='USD'||g==='APA')&&st&&_inRLS(row);}).map(row=>{
       const grp=(row['Group']||'').trim();const rs=(row['Status']||'').trim().toLowerCase();
-      const nm=(row['Name']||'').trim();const rlsM=rlsDataByName[nm.toLowerCase()]||null;
+      const nm=_normalizeName((row['Name']||'').trim());const rlsM=rlsDataByName[nm.toLowerCase()]||null;
       const aEmail=rlsM?rlsM.email:'';
       const recYear=parseYear(row['Date']||'');
       const tlEm=rlsM?(recYear===2027?(rlsM.teamLead2027||rlsM.teamLead):(rlsM.teamLead2026||rlsM.teamLead)):'';
@@ -3205,7 +3223,11 @@ function renderExpiringTable(){
     const cf2027Cell=r.cf2027!=null?`<strong>${r.cf2027}</strong>`:"—";
     const forfCell=r.forfNum>0?`<span class="forf-flag forf-flag-${r.urgency}">${r.forfNum}</span>`:hasExp?'<span class="forf-flag-none">0</span>':"—";
     const urgCell=hasExp?`<span class="badge ${urgCls}">${urgLbl}</span>`:"<span style='color:var(--text-muted)'>—</span>";
-    return`<tr${rowCls}><td style="color:var(--text-muted)">${i+1}</td><td><strong>${escHtml(r.name||r.email)}</strong></td><td><span class="badge badge-group">${escHtml(r.group)}</span></td><td>${escHtml(r.teamLead)}</td><td class="tc">${_fmt(r.entitlement)}</td><td class="tc">${_fmt(r.carryForward)}</td><td class="tc">${_fmt(r.total)}</td><td class="tc">${_fmt(r.used)}</td><td class="tc">${_fmt(r.remaining)}</td><td class="tc">${cf2027Cell}</td><td class="tc">${forfCell}</td></tr>`;
+    const overUsed = r.total != null && r.used > r.total;
+    const usedCell = overUsed
+      ? `<span style="display:inline-flex;align-items:center;gap:4px;background:#FFF0F0;color:#CC0000;border:1px solid #FFAAAA;border-radius:4px;padding:2px 7px;font-weight:700;font-size:12px" title="Over-used: ${_fmt(r.used)} used of ${_fmt(r.total)} total">⚠ ${_fmt(r.used)}</span>`
+      : _fmt(r.used);
+    return`<tr${rowCls}><td style="color:var(--text-muted)">${i+1}</td><td><strong>${escHtml(r.name||r.email)}</strong></td><td><span class="badge badge-group">${escHtml(r.group)}</span></td><td>${escHtml(r.teamLead)}</td><td class="tc">${_fmt(r.entitlement)}</td><td class="tc">${_fmt(r.carryForward)}</td><td class="tc">${_fmt(r.total)}</td><td class="tc">${usedCell}</td><td class="tc">${_fmt(r.remaining)}</td><td class="tc">${cf2027Cell}</td><td class="tc">${forfCell}</td></tr>`;
   }).join("");
 }
 function sortExpTable(key){if(expSortKey===key)expSortDir*=-1;else{expSortKey=key;expSortDir=1;}renderExpiringTable();}
