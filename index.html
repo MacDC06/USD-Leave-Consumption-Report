@@ -3,29 +3,11 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-  <title>USD MNL - Slide/Swap Scheduling Tool</title>
+  <title>USD MNL - Leave Consumption and Scheduling Tool</title>
   <!-- EKX Pages: Microsoft Graph is routed through the callRpc proxy; no direct Graph/MSAL origins needed -->
-<!-- EKX Pages: Microsoft Graph is routed through the callRpc proxy; no direct Graph/MSAL origins needed -->
-  <meta name="x-required-skills" content="529a6c03-cbf4-459e-94cd-1956011f9cf9" />
-  <meta name="x-required-routes" content='[
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/me"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"POST","path":"/v1.0/me/sendMail"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/sites/{spHost}/sites/208984"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/sites/{spHost}/sites/127054"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/sites/{siteId}/lists/{listId}/items"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"POST","path":"/v1.0/sites/{siteId}/lists/{listId}/items"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"PATCH","path":"/v1.0/sites/{siteId}/lists/{listId}/items/{itemId}/fields"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"DELETE","path":"/v1.0/sites/{siteId}/lists/{listId}/items/{itemId}"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{file}"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{fileColon}/content"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"PUT","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{fileColon}/content"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"POST","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{fileColon}/workbook/createSession"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"POST","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{fileColon}/workbook/closeSession"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"GET","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{fileColon}/workbook/worksheets/{sheet}/{operation}"},
-    {"rpc_id":"529a6c03-cbf4-459e-94cd-1956011f9cf9","method":"PATCH","path":"/v1.0/sites/{siteId}/drive/{driveRoot}/{folder}/{fileColon}/workbook/worksheets/{sheet}/{operation}"}
-  ]' />
-  <meta http-equiv="Content-Security-Policy" content="style-src 'self' 'nonce-PLACEHOLDER' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com"/>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://alcdn.msauth.net https://alcdn.msauthimages.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.logic.azure.com"/>
   <script>(function(){try{var t=localStorage.getItem("usd_dashboard_theme_v1")||"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})()</script>
+  <script src="https://alcdn.msauth.net/browser/2.38.1/js/msal-browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
@@ -155,7 +137,7 @@
     .side-panel.collapsed .snav-sub{display:none !important;}
     .side-panel.collapsed .snav-item{justify-content:center;padding:10px 0;}
     .side-panel.collapsed .snav-toggle-btn{justify-content:center;padding:8px 0;}
-    .page-wrapper{max-width:100%;margin:0;padding:28px 20px 40px;}
+    .page-wrapper{max-width:1400px;margin:0 auto;padding:28px 24px 40px;}
     .page-banner{background:linear-gradient(135deg,#002A86 0%,#1B90FF 100%);border-radius:var(--radius);
       padding:24px 28px;margin-bottom:24px;color:#FFF;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;
       background-size:400% 400%;animation:banner-colors 40s ease infinite;}
@@ -790,7 +772,7 @@ function _sapLogoSVG(gid, style='') {
       </svg>
     </div>
     <div class="header-divider"></div>
-    <div class="header-module">USD MNL - Slide/Swap Scheduling Tool</div>
+    <div class="header-module">USD MNL - Leave Consumption and Scheduling Tool</div>
   </div>
   <div style="display:flex;align-items:center;gap:0">
     <div id="headerTheme">
@@ -835,7 +817,7 @@ function _sapLogoSVG(gid, style='') {
     <div class="login-title">USD MNL</div>
     <div class="login-accent"></div>
     <div class="login-rule"></div>
-    <h2>Slide/Swap Scheduling Tool</h2>
+    <h2>Leave Consumption and Scheduling Tool</h2>
     <button class="btn-login-main" id="btnMainLogin" onclick="signIn()" disabled>Initializing…</button>
     <p id="loginError" style="display:none;margin-top:12px;color:#ffaaaa;font-size:12px;background:rgba(200,0,0,.15);border:1px solid rgba(200,0,0,.3);border-radius:6px;padding:8px 12px;text-align:left;"></p>
     <p class="login-note">USD Manila &nbsp;·&nbsp; SAP Concur &nbsp;·&nbsp; EKX Pages</p>
@@ -864,7 +846,7 @@ function _sapLogoSVG(gid, style='') {
       <button class="snav-toggle-btn" id="snavToggle" onclick="toggleSideNav()" title="Collapse menu">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
       </button>
-      <div class="snav-section-title">Scheduling</div>
+      <div class="snav-section-title">Navigation</div>
       <div class="snav-item active" id="snav-slideswap" onclick="showSection('slideswap',this)" title="Slide / Swap">
         <svg class="snav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
         <span class="snav-label">Slide / Swap</span>
@@ -883,7 +865,6 @@ function _sapLogoSVG(gid, style='') {
           <span class="snav-label">Frequency</span>
         </div>
       </div>
-      <div class="snav-section-title">Leave Management</div>
       <div class="snav-item" id="snav-leave" onclick="showSection('leave',this)" title="Leave">
         <svg class="snav-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
         <span class="snav-label">Leave</span>
@@ -957,8 +938,8 @@ function _sapLogoSVG(gid, style='') {
           <!-- Banner -->
           <div class="page-banner">
             <div>
-              <h1>Slide/Swap Scheduling Tool</h1>
-              <p id="bannerSubtitle">USD MNL &nbsp;|&nbsp; Slide/Swap Scheduling Tool</p>
+              <h1>Leave Consumption Dashboard</h1>
+              <p id="bannerSubtitle">USD MNL &nbsp;|&nbsp; Leave Consumption and Scheduling Tool</p>
               <p id="leaveFileDate" style="font-size:11px;color:rgba(255,255,255,.45);margin-top:5px;letter-spacing:.01em"></p>
             </div>
             <span class="banner-badge" id="approvedBadge">Loading...</span>
@@ -1439,13 +1420,22 @@ function _sapLogoSVG(gid, style='') {
             </div>
           </div><!-- /dashboardContent -->
         </div><!-- /page-wrapper -->
-        <div class="footer">USD MNL &nbsp;&middot;&nbsp; Slide/Swap Scheduling Tool &nbsp;&middot;&nbsp; EKX Pages Edition &nbsp;&middot;&nbsp; Powered by Microsoft Graph via EKX</div>
+        <div class="footer">USD MNL &nbsp;&middot;&nbsp; Leave Consumption and Scheduling Tool &nbsp;&middot;&nbsp; EKX Pages Edition &nbsp;&middot;&nbsp; Powered by Microsoft Graph via EKX</div>
 <script>
-// Auto-start: EKX Pages injects viewer credentials — no sign-in step needed.
-// Use a wrapper fn so _ekxInitPage is resolved at call-time, not declaration-time
-// (function references across <script> blocks are not hoisted).
-document.addEventListener("DOMContentLoaded", function() {
-  if (typeof _ekxInitPage === "function") _ekxInitPage();
+// Auto sign-in: if already authenticated via MSAL, skip the login screen.
+document.addEventListener("DOMContentLoaded", async function() {
+  const btnMain = document.getElementById("btnMainLogin");
+  if (btnMain) { btnMain.disabled = false; btnMain.textContent = "Sign in with Microsoft"; }
+  try {
+    const inst = await msalReady;
+    const accounts = inst.getAllAccounts();
+    if (accounts.length > 0) {
+      if (btnMain) { btnMain.disabled = true; btnMain.textContent = "Loading your account..."; }
+      onLoginSuccess(accounts[0]);
+    }
+  } catch(e) {
+    console.warn("MSAL auto-signin check failed:", e.message);
+  }
 });
 </script>
       </div><!-- /section-leave -->
@@ -1635,16 +1625,15 @@ document.addEventListener("DOMContentLoaded", function() {
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th class="th-sortable" onclick="sortMyAckTable('title')" style="white-space:nowrap">Req. No. <span class="th-sort-icon" id="myackth-title">⇅</span></th>
-                        <th class="th-sortable" onclick="sortMyAckTable('requestorName')" style="white-space:nowrap">Requestor <span class="th-sort-icon" id="myackth-requestorName">⇅</span></th>
-                        <th class="th-sortable" onclick="sortMyAckTable('teamLead')" style="white-space:nowrap">Team Lead <span class="th-sort-icon" id="myackth-teamLead">⇅</span></th>
-                        <th class="th-sortable" onclick="sortMyAckTable('swapName')" style="white-space:nowrap">Swap Name <span class="th-sort-icon" id="myackth-swapName">⇅</span></th>
-                        <th class="th-sortable" onclick="sortMyAckTable('shiftDate')" style="white-space:nowrap">Shift Date <span class="th-sort-icon" id="myackth-shiftDate">⇅</span></th>
-                        <th style="white-space:nowrap">Their Schedule</th>
-                        <th style="white-space:nowrap">Your Requested Schedule</th>
-                        <th class="th-sortable" onclick="sortMyAckTable('reqType')" style="white-space:nowrap">Type <span class="th-sort-icon" id="myackth-reqType">⇅</span></th>
-                        <th class="th-sortable" onclick="sortMyAckTable('status')" style="white-space:nowrap">Status <span class="th-sort-icon" id="myackth-status">⇅</span></th>
-                        <th class="th-sortable" onclick="sortMyAckTable('reason')" style="white-space:nowrap">Reason <span class="th-sort-icon" id="myackth-reason">⇅</span></th>
+                        <th>Req. No.</th>
+                        <th>Requestor</th>
+                        <th>Team Lead</th>
+                        <th>Swap Name</th>
+                        <th>Shift Date</th>
+                        <th>Their Schedule</th>
+                        <th>Your Requested Schedule</th>
+                        <th>Reason</th>
+                        <th>Status</th>
                         <th>Action</th>
                       </tr>
                     </thead>
@@ -1781,7 +1770,7 @@ document.addEventListener("DOMContentLoaded", function() {
                     <thead>
                       <tr>
                         <th style="width:32px;text-align:center"><input type="checkbox" id="ssAdminSelectAll" title="Select / deselect all" onchange="ssAdminToggleAll(this.checked)" style="cursor:pointer;accent-color:#1B90FF"/></th>
-                        <th>#</th>
+                        <th style="text-align:center;color:var(--text-muted)">#</th>
                         <th style="white-space:nowrap" class="th-sortable" onclick="sortSSAdminTable('requestorName')">Requestor <span class="th-sort-icon" id="ssath-requestorName">⇅</span></th>
                         <th style="white-space:nowrap" class="th-sortable" onclick="sortSSAdminTable('title')">Req # <span class="th-sort-icon" id="ssath-title">⇅</span></th>
                         <th class="th-sortable" onclick="sortSSAdminTable('reqType')">Type <span class="th-sort-icon" id="ssath-reqType">⇅</span></th>
@@ -2243,86 +2232,156 @@ const CSV_FILENAME   = "leave-records-approved.csv";
 const CSV_RLS_FILENAME = "UserRLS.csv";
 const SAP_COLORS     = ["#1B90FF","#0070F2","#002A86","#89D1FF","#00144A","#4CB1FF","#0134BF","#D1EFFF","#6BB8FF","#003DC8"];
 
-/* ══════════════ EKX MICROSOFT BRIDGE ══════════════ */
-// EKX Pages handles authentication automatically via window.__pageContext.callRpc.
-// No MSAL, no tokens, no sign-in needed. The viewer's identity is injected by EKX.
-const MS_APP_ID = "529a6c03-cbf4-459e-94cd-1956011f9cf9";
+/* ══════════════════════════════════════════════════════════════
+   MSAL AUTHENTICATION
+   Azure AD / Microsoft Identity Platform — MSAL Browser v2.38
+   ══════════════════════════════════════════════════════════════ */
+
+// ── Set your Azure AD App Registration Client ID here ────────────
+const MSAL_CLIENT_ID = "d929f1e5-738b-4271-ae5b-d1d345c97a97";
+// ─────────────────────────────────────────────────────────────────
+
+const MSAL_CONFIG = {
+  auth: {
+    clientId: MSAL_CLIENT_ID,
+    authority: "https://login.microsoftonline.com/42f7676c-f455-423c-82f6-dc2d99791af7",
+    redirectUri: window.location.href.split("?")[0]
+  },
+  cache: { cacheLocation: "localStorage", storeAuthStateInCookie: false }
+};
+const SCOPES = ["User.Read","Sites.ReadWrite.All","Files.ReadWrite.All","Mail.Send"];
+
+const msalReady = new Promise(resolve => {
+  const check = () => window.msal ? resolve(new msal.PublicClientApplication(MSAL_CONFIG)) : setTimeout(check, 50);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", check);
+  else check();
+});
+
+async function getToken() {
+  const inst = await msalReady;
+  const acct = inst.getAllAccounts()[0];
+  const req  = { scopes: SCOPES, account: acct };
+  try { return (await inst.acquireTokenSilent(req)).accessToken; }
+  catch { return (await inst.acquireTokenPopup(req)).accessToken; }
+}
 
 function _callGraph(path, method, bodyObj, extraHeaders) {
-  // Strip full Graph base URL if present; ensure proxy/ prefix
-  const p = "proxy" + path.replace("https://graph.microsoft.com", "");
-  const init = { method: method || "GET" };
-  const h = { "Content-Type": "application/json", ...(extraHeaders || {}) };
-  init.headers = h;
-  if (bodyObj !== undefined && bodyObj !== null) {
-    init.body = typeof bodyObj === "string" ? bodyObj : JSON.stringify(bodyObj);
-  }
-  return window.__pageContext.callRpc(MS_APP_ID, p, init);
+  const url  = path.startsWith("https://") ? path : "https://graph.microsoft.com" + path;
+  return getToken().then(token => {
+    const init = { method: method || "GET", headers: { "Authorization": `Bearer ${token}`, "Content-Type": "application/json", ...(extraHeaders||{}) } };
+    if (bodyObj !== undefined && bodyObj !== null)
+      init.body = typeof bodyObj === "string" ? bodyObj : JSON.stringify(bodyObj);
+    return fetch(url, init);
+  });
 }
 
 async function graphGet(url) {
-  const res = await _callGraph(url, "GET");
-  if (!res.ok) { const tx = await res.text(); throw new Error(`Graph API error ${res.status}: ${tx}`); }
-  return res.json();
+  const r = await _callGraph(url, "GET");
+  if (!r.ok) {
+    const tx = await r.text();
+    if (r.status === 401) _showReconnectBanner(401, tx);
+    throw new Error(`Graph API error ${r.status}: ${tx}`);
+  }
+  return r.json();
 }
 async function graphPost(url, body) {
-  const res = await _callGraph(url, "POST", body);
-  if (!res.ok) { const tx = await res.text(); throw new Error(`Graph POST ${res.status}: ${tx}`); }
-  return res.json().catch(() => ({}));
+  const r = await _callGraph(url, "POST", body);
+  if (!r.ok) { const tx = await r.text(); throw new Error(`Graph POST ${r.status}: ${tx}`); }
+  return r.json().catch(() => ({}));
 }
 async function graphPatch(url, body) {
-  const res = await _callGraph(url, "PATCH", body);
-  if (!res.ok) {
-    const tx = await res.text();
-    if (res.status === 403) throw new Error("Permission denied (403). Check SharePoint permissions.");
-    throw new Error(`Graph PATCH ${res.status}: ${tx}`);
+  const r = await _callGraph(url, "PATCH", body);
+  if (!r.ok) {
+    const tx = await r.text();
+    if (r.status === 403) throw new Error("Permission denied (403). Ensure the Azure AD app has Sites.ReadWrite.All delegated permission.");
+    throw new Error(`Graph PATCH ${r.status}: ${tx}`);
   }
-  return res.json().catch(() => ({}));
+  return r.json().catch(() => ({}));
 }
 async function graphDelete(url) {
-  const res = await _callGraph(url, "DELETE");
-  if (!res.ok) { const tx = await res.text(); throw new Error(`Graph DELETE ${res.status}: ${tx}`); }
+  const r = await _callGraph(url, "DELETE");
+  if (!r.ok) { const tx = await r.text(); throw new Error(`Graph DELETE ${r.status}: ${tx}`); }
 }
 
-// signIn / signOut are no-ops in EKX Pages (auth is handled by the platform)
-function signIn() { _ekxInitPage(); }
-function signOut() { showToast("Sign-out is managed by EKX. Close the page or browser session."); }
 
-// Auto-initialise when the page loads — fetch /v1.0/me to get the viewer's identity
-async function _ekxInitPage() {
-  const btnMain = document.getElementById("btnMainLogin");
-  const errEl   = document.getElementById("loginError");
-  if (btnMain) { btnMain.disabled = true; btnMain.textContent = "Loading your account..."; }
-  try {
-    const me = await graphGet("https://graph.microsoft.com/v1.0/me");
-    currentUserEmail = (me.mail || me.userPrincipalName || "").toLowerCase();
-    currentUserName  = me.displayName || me.userPrincipalName || "";
-    document.getElementById("loginScreen").style.display = "none";
-    document.getElementById("mainContent").style.display = "block";
-    loadData();
-  } catch(e) {
-    console.error("EKX init failed:", e);
-    if (errEl) { errEl.textContent = "Could not load your account: " + (e.message || e); errEl.style.display = "block"; }
-    if (btnMain) { btnMain.disabled = false; btnMain.textContent = "Retry"; }
+/* ══════════════════════════════════════════════════════
+   TEAMS NOTIFICATIONS VIA POWER AUTOMATE
+   Set _TEAMS_ENABLED=true + paste webhook URL to enable.
+   ══════════════════════════════════════════════════════ */
+const _TEAMS_ENABLED    = false;   // ← set true after PA flow is configured
+const _PA_TEAMS_WEBHOOK = "";      // ← paste Power Automate HTTP trigger URL
+
+async function _sendTeamsNotif(toEmail, payload){
+  if(!_TEAMS_ENABLED||!_PA_TEAMS_WEBHOOK)return;
+  try{
+    const res=await fetch(_PA_TEAMS_WEBHOOK,{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({recipientEmail:toEmail,...payload})
+    });
+    if(res.ok)console.log('[TEAMS] ✅ Queued for',toEmail);
+    else{const tx=await res.text();throw new Error(`PA responded ${res.status}: ${tx.slice(0,200)}`);}
+  }catch(e){
+    console.error('[TEAMS] ❌ Failed for',toEmail,':',e.message);
+    if(isAdmin()||isWFM())showToast('Teams (PA) failed for '+toEmail+': '+e.message.slice(0,100));
   }
 }
 
-function onLoginSuccess() {} // kept for compatibility; not called in EKX version
+function _buildTeamsPayload(rec,statusLabel,isSwapType,typeName,reqNum,shiftDate,wfmAck){
+  const st=(statusLabel||'').toUpperCase();
+  return{
+    reqType:isSwapType?'Swap':'Slide',typeName,reqNum,status:st,
+    statusLabel:st==='FOR ACKNOWLEDGEMENT'?'For Acknowledgement':st.charAt(0)+st.slice(1).toLowerCase(),
+    shiftDate,requestorName:rec.requestorName||'—',
+    origSchedule:[rec.originalSchedule,rec.originalRD].filter(Boolean).join(' | ')||'—',
+    reqSchedule:[rec.requestedSchedule,rec.requestedRD].filter(Boolean).join(' | ')||'—',
+    swapPartner:rec.swapName||'',
+    swapSchedule:isSwapType?[rec.requestedSchedule,rec.requestedRD].filter(Boolean).join(' | '):'',
+    ackStatus:fmtSwapAck(rec)||'',wfmOnBehalf:!!(wfmAck),
+    reason:rec.agentRemarks||rec.reason||'',teamLead:rec.teamLead||'',
+    toolUrl:window.location.href
+  };
+}
+
+async function signIn() {
+  const inst = await msalReady;
+  try {
+    const resp = await inst.loginPopup({ scopes: SCOPES });
+    onLoginSuccess(resp.account);
+  } catch(e) {
+    const code = e.errorCode || "";
+    if (code === "popup_window_error" || code === "empty_window_error") inst.loginRedirect({ scopes: SCOPES });
+    else if (code !== "user_cancelled") showToast("Sign-in failed: " + (e.message || String(e)));
+  }
+}
+async function signOut() { const inst = await msalReady; await inst.logoutPopup(); location.reload(); }
+
+function onLoginSuccess(account) {
+  currentUserEmail = (account.username || "").toLowerCase();
+  currentUserName  = account.name || account.username || "";
+  document.getElementById("loginScreen").style.display = "none";
+  document.getElementById("mainContent").style.display = "block";
+  loadData();
+}
 
 function _applyHeaderBadge(){
   const ROLE_LABELS={author:'Admin',manager:'Manager',tl:'Team Lead',agent:'Agent'};
   const badge=currentUserRole?`<span style="background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.32);border-radius:10px;padding:2px 9px;font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-left:2px">${ROLE_LABELS[currentUserRole]||currentUserRole}</span>`:"";
-  const hdr=document.getElementById("headerRight");
-  hdr.innerHTML=`<div class="user-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${escHtml(currentUserName)}${badge}<button class="btn-logout" data-action="signout" style="margin-left:10px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#FFF;border-radius:4px;padding:3px 10px;font-size:11px;cursor:pointer">Sign Out</button></div>`;
-  // EKX Pages CSP: event delegation replaces inline onclick on dynamically generated element
-  hdr.onclick=function(e){if(e.target.closest("[data-action='signout']"))signOut();};
+  document.getElementById("headerRight").innerHTML=`<div class="user-info"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>${escHtml(currentUserName)}${badge}<button class="btn-logout" onclick="signOut()" style="margin-left:10px;background:transparent;border:1px solid rgba(255,255,255,.4);color:#FFF;border-radius:4px;padding:3px 10px;font-size:11px;cursor:pointer">Sign Out</button></div>`;
 }
 
-/* EKX Pages: callRpc handles token refresh automatically — this is a no-op.
-   Kept so any existing graphGet(401) calls remain safe. */
+/* Show reconnect banner on auth errors */
 function _showReconnectBanner(status, msg){
-  // callRpc handles auth recovery automatically in EKX Pages.
-  console.warn("[EKX] Auth event:", status, msg);
+  if(document.getElementById("_reconnectBanner"))return;
+  const b=document.createElement("div");b.id="_reconnectBanner";
+  b.innerHTML=`<strong>${status===401?"Session expired":"Access denied"} (${status}).</strong> `
+    +`${status===401?"Your Microsoft session needs to be renewed.":"You may not have permission for this resource."} `
+    +`<a href="#" onclick="signIn().then(()=>{document.getElementById('_reconnectBanner')?.remove()});return false" `
+    +`style="color:#004A8F;font-weight:700;margin-left:8px;text-decoration:underline">&#x1F517; Sign in again</a>`
+    +`<a href="#" onclick="this.closest('div').remove();return false" `
+    +`style="color:#666;margin-left:14px;font-size:12px">Dismiss</a>`;
+  b.style.cssText="position:fixed;top:54px;left:0;right:0;z-index:9000;background:#FFF3CD;"
+    +"color:#856404;padding:8px 20px;font-size:13px;text-align:center;border-bottom:1px solid #FCDBA0;";
+  document.body.appendChild(b);
 }
 
 /* ══════════════ GRAPH HELPERS (EKX callRpc) ══════════════ */
@@ -2455,7 +2514,7 @@ let allRecordsPage=1; const ALL_REC_PAGE_SIZE=50;
 let allRecordsNameFilter="",allRecordsGroupFilter="",allRecordsStatusFilter="",allRecordsLeaveTypeFilter="";
 let pendingDeleteIdx=-1;
 let leaveSortKey="",leaveSortDir=1,adminSortKey="",adminSortDir=1;
-let allRecordsSortKey="",allRecordsSortDir=1,ssSortKey="",ssSortDir=1,ssAdminSortKey="",ssAdminSortDir=1,myAckSortKey="shiftDate",myAckSortDir=1;
+let allRecordsSortKey="",allRecordsSortDir=1,ssSortKey="",ssSortDir=1,ssAdminSortKey="",ssAdminSortDir=1;
 let expSortKey="",expSortDir=1,entSortKey="",entSortDir=1;
 let tableNameFilter="",tableGroupFilters=[],tableLeaveTypeFilters=[],tableTeamLeadFilters=[],tableApprovedByFilter="",tablePlottedFilter="",tableStatusFilters=[];
 let adminPendingNameFilter="",adminPendingGroupFilter="",adminPendingLeaveTypeFilter="",adminPendingTLFilter="";
@@ -2620,7 +2679,7 @@ async function loadData() {
     // ── Apply RLS visibility filter to leave data ──
     _applyRLSToLeaveData();
     populateFilters(); applyFilters(); initEntitlementTab(); initExpiringTab(); initCalendarTab(); populateRecordsFilterDropdowns();
-    document.getElementById("bannerSubtitle").textContent=`USD MNL  |  Slide/Swap Scheduling Tool  |  CSV  |  ${allLeaveData.length} approved records  ·  ${Object.keys(rlsData).length} RLS entries`;
+    document.getElementById("bannerSubtitle").textContent=`USD MNL  |  Leave Consumption and Scheduling Tool  |  CSV  |  ${allLeaveData.length} approved records  ·  ${Object.keys(rlsData).length} RLS entries`;
     notifInit();
   initOpenMonth2027();
     appNotifInit();
@@ -2770,7 +2829,7 @@ function applyFilters() {
   if(calRendered) calRender();
 }
 function clearGlobalFilters(){
-  ["filterYear","filterMonth","filterGroup","filterLeaveType","leaveDateFrom","leaveDateTo"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";})
+  ["filterYear","filterMonth","filterGroup","filterLeaveType"].forEach(id=>{const el=document.getElementById(id);if(el)el.value="";});
   applyFilters();
 }
 function ssPopulateFilters() {
@@ -2934,8 +2993,6 @@ function renderTable(){
   const _gmo=(document.getElementById("filterMonth")||{value:""}).value||"";
   const _ggr=(document.getElementById("filterGroup")||{value:""}).value||"";
   const _glt=(document.getElementById("filterLeaveType")||{value:""}).value||"";
-  const _gdf=(document.getElementById("leaveDateFrom")||{value:""}).value||"";
-  const _gdt=(document.getElementById("leaveDateTo")||{value:""}).value||"";
   // ──────────────────────────────────────────────────────────
   let rows=allFullData.filter(r=>{
     const _d=parseDate(r.requestedDate);
@@ -2943,8 +3000,6 @@ function renderTable(){
     if(_gmo&&(!_d||String(_d.getMonth()+1)!==_gmo)) return false;
     if(_ggr&&r.group!==_ggr) return false;
     if(_glt&&r.leaveType!==_glt) return false;
-    if(_gdf){if(!_d||_d<new Date(_gdf))return false;}
-    if(_gdt){if(!_d||_d>new Date(_gdt+"T23:59:59"))return false;}
     if(tableNameFilter&&!(r.name||"").toLowerCase().includes(tableNameFilter))return false;
     if(tableStatusFilters.length&&!tableStatusFilters.some(f=>(r.status||"").toLowerCase()===f.toLowerCase()))return false;
     if(tableGroupFilters.length&&!tableGroupFilters.includes(r.group))return false;
@@ -3177,29 +3232,29 @@ function renderCalendarTab(){
     <div class="cal-outer">
       <div class="cal-header">
         <div class="cal-header-left">
-          <button class="cal-refresh-btn" id="calRefreshBtn" title="Refresh">&#8635;</button>
+          <button class="cal-refresh-btn" onclick="calRefresh()" title="Refresh">&#8635;</button>
           <span class="cal-title">Leave Calendar</span>
-          <button class="btn-view-all" id="calViewAllBtn" style="font-size:11px;padding:4px 12px">View All in New Window</button>
+          <button class="btn-view-all" style="font-size:11px;padding:4px 12px" onclick="viewAllCalendar()">View All in New Window</button>
         </div>
         <div class="cal-header-right">
           <div class="cal-nav">
-            <button class="cal-nav-btn" id="calPrevBtn">&#8249;</button>
+            <button class="cal-nav-btn" onclick="calPrevMonth()">&#8249;</button>
             <span class="cal-month-label" id="calMonthLabel"></span>
-            <button class="cal-nav-btn" id="calNextBtn">&#8250;</button>
+            <button class="cal-nav-btn" onclick="calNextMonth()">&#8250;</button>
           </div>
-          <button class="cal-nav-btn" id="calTodayBtn" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:4px 12px;font-size:12px;font-weight:600;color:#FFF;cursor:pointer">Today</button>
+          <button class="cal-nav-btn" style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:4px;padding:4px 12px;font-size:12px;font-weight:600;color:#FFF;cursor:pointer" onclick="calGoToToday()">Today</button>
           <span class="cal-filter-label">Group:</span>
-          <select class="cal-filter-select" id="calGroupFilter">
+          <select class="cal-filter-select" id="calGroupFilter" onchange="calApplyFilters()">
             <option value="">All Groups</option>
             ${groups.map(g=>`<option value="${escHtml(g)}">${escHtml(g)}</option>`).join("")}
           </select>
           <span class="cal-filter-label">TL:</span>
-          <select class="cal-filter-select" id="calTLFilter">
+          <select class="cal-filter-select" id="calTLFilter" onchange="calApplyFilters()">
             <option value="">All TLs</option>
             ${tls.map(t=>`<option value="${escHtml(t)}">${escHtml(t)}</option>`).join("")}
           </select>
           <span class="cal-filter-label">Status:</span>
-          <select class="cal-filter-select" id="calStatusFilter">
+          <select class="cal-filter-select" id="calStatusFilter" onchange="calApplyFilters()">
             <option value="">All Statuses</option>
             <option value="approved">Approved</option>
             <option value="pending">Pending</option>
@@ -3208,7 +3263,7 @@ function renderCalendarTab(){
             <option value="rejected">Rejected</option>
             <option value="holiday">Holiday</option>
           </select>
-          <button class="cal-my-dash-btn" id="calMyDashBtn">My Dashboard</button>
+          <button class="cal-my-dash-btn" id="calMyDashBtn" onclick="calToggleMyDash()">My Dashboard</button>
         </div>
       </div>
       <div class="cal-day-headers"><div>SUN</div><div>MON</div><div>TUE</div><div>WED</div><div>THU</div><div>FRI</div><div>SAT</div></div>
@@ -3223,16 +3278,6 @@ function renderCalendarTab(){
         <div class="cal-legend-item"><div class="cal-legend-dot" style="background:#C7820A"></div>Holiday</div>
       </div>
     </div>`;
-  // Attach event listeners to all dynamically-created controls
-  document.getElementById("calRefreshBtn").addEventListener("click", calRefresh);
-  document.getElementById("calViewAllBtn").addEventListener("click", viewAllCalendar);
-  document.getElementById("calPrevBtn").addEventListener("click", calPrevMonth);
-  document.getElementById("calNextBtn").addEventListener("click", calNextMonth);
-  document.getElementById("calTodayBtn").addEventListener("click", calGoToToday);
-  document.getElementById("calGroupFilter").addEventListener("change", calApplyFilters);
-  document.getElementById("calTLFilter").addEventListener("change", calApplyFilters);
-  document.getElementById("calStatusFilter").addEventListener("change", calApplyFilters);
-  document.getElementById("calMyDashBtn").addEventListener("click", calToggleMyDash);
   // Reflect any pre-set calGroupFilter in the dropdown
   const _calGrpDom=document.getElementById("calGroupFilter");
   if(_calGrpDom&&calGroupFilter) _calGrpDom.value=calGroupFilter;
@@ -3632,7 +3677,7 @@ function ssRenderTable(){
   tbody.innerHTML=page.map((r,i)=>{
     const idx=allSSData.indexOf(r);
     const editCell=_admin?`<td><button class="btn-edit-record" data-idx="${idx}">Edit</button></td>`:'';
-    return`<tr><td style="color:var(--text-muted)">${start+i+1}</td><td style="font-weight:700;color:var(--sap-blue-dark);white-space:nowrap">${escHtml(r.title||'—')}</td><td style="white-space:nowrap"><strong>${escHtml(r.requestorName||r.title)}</strong></td><td style="white-space:nowrap">${ssReqTypeBadge(r.reqType)}</td><td style="white-space:nowrap">${ssStatusBadge(r.status)}</td><td style="white-space:nowrap">${formatDate(r.shiftDate)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.originalSchedule)}</td><td style="white-space:nowrap">${escHtml(r.originalRD)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.requestedSchedule)}</td><td style="white-space:nowrap">${escHtml(r.requestedRD)}</td><td style="white-space:nowrap"><strong>${escHtml(r.swapName)}</strong></td><td style="white-space:nowrap;font-size:11.5px">${escHtml(fmtSwapAck(r))}</td><td style="white-space:nowrap">${escHtml(r.teamLead)}</td><td style="white-space:nowrap">${plottedBadge(r.plotted)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.reason)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.agentRemarks)}</td>${editCell}</tr>`;
+    return`<tr><td style="color:var(--text-muted)">${start+i+1}</td><td style="font-weight:700;color:var(--sap-blue-dark);white-space:nowrap">${escHtml(r.title||'—')}</td><td style="white-space:nowrap"><strong>${escHtml(r.requestorName||r.title)}</strong></td><td style="white-space:nowrap;font-size:12px;color:var(--sap-blue-dark);font-weight:600">${escHtml(r.title||'—')}</td><td style="white-space:nowrap">${ssReqTypeBadge(r.reqType)}</td><td style="white-space:nowrap">${ssStatusBadge(r.status)}</td><td style="white-space:nowrap">${formatDate(r.shiftDate)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.originalSchedule)}</td><td style="white-space:nowrap">${escHtml(r.originalRD)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.requestedSchedule)}</td><td style="white-space:nowrap">${escHtml(r.requestedRD)}</td><td style="white-space:nowrap"><strong>${escHtml(r.swapName)}</strong></td><td style="white-space:nowrap;font-size:11.5px">${escHtml(fmtSwapAck(r))}</td><td style="white-space:nowrap">${escHtml(r.teamLead)}</td><td style="white-space:nowrap">${plottedBadge(r.plotted)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.reason)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.agentRemarks)}</td>${editCell}</tr>`;
   }).join("");
   tbody.querySelectorAll(".btn-edit-record[data-idx]").forEach(btn=>btn.addEventListener("click",()=>openSSEditModal(+btn.dataset.idx)));
   renderPagination(document.getElementById("ssTablePagination"),ssCurrentPage,total,(p)=>{ssCurrentPage=p;ssRenderTable();const tw=document.querySelector("#ss-tab-records .table-wrap");if(tw)tw.scrollTop=0;});
@@ -3726,7 +3771,6 @@ function goToSSRecord(reqNum){
 }
 function sortSSTable(k){if(ssSortKey===k)ssSortDir*=-1;else{ssSortKey=k;ssSortDir=1;}ssCurrentPage=1;ssRenderTable();}
 function sortSSAdminTable(k){if(ssAdminSortKey===k)ssAdminSortDir*=-1;else{ssAdminSortKey=k;ssAdminSortDir=1;}ssAdminPage=1;renderSSAdminTable();}
-function sortMyAckTable(k){if(myAckSortKey===k)myAckSortDir*=-1;else{myAckSortKey=k;myAckSortDir=1;}renderMyAckTable();}
 
 /* ══════════════ EDIT MODALS ══════════════ */
 let editingRecord=null,editingRecordSource=null;
@@ -4230,8 +4274,7 @@ function notifUpdateRequests(){
   _notifRefreshBadge();
   if(!items.length){box.innerHTML='<div class="notif-empty-req">No pending requests.</div>';return;}
   const colors={ack:'ack',pending:'pending',wfm:'wfm'};
-  // EKX Pages CSP: event delegation replaces inline onclick on dynamically generated elements
-  box.innerHTML=items.map(it=>`<div class="notif-item-req" data-tab="${it.tab}" style="cursor:pointer">
+  box.innerHTML=items.map(it=>`<div class="notif-item-req" onclick="navGoSSTab('${it.tab}');document.getElementById('notifPanel').style.display='none'">
     <div class="notif-req-dot ${colors[it.type]||'pending'}"></div>
     <div class="notif-req-body">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:2px">
@@ -4242,13 +4285,6 @@ function notifUpdateRequests(){
       <div class="notif-req-meta">${it.meta}</div>
     </div>
   </div>`).join('');
-  box.onclick=function(e){
-    const item=e.target.closest('.notif-item-req');
-    if(!item)return;
-    navGoSSTab(item.dataset.tab);
-    const p=document.getElementById('notifPanel');
-    if(p)p.style.display='none';
-  };
 }
 function formatDatePlain(s){const d=parseDate(s);if(!d)return s||'—';return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
 function toggleNotifPanel(e){
@@ -4328,18 +4364,16 @@ function updateMyAckCount(){
 function renderMyAckTable(){
   myAckDateFrom=document.getElementById("myAckDateFrom")?.value||"";
   myAckDateTo=document.getElementById("myAckDateTo")?.value||"";
-  let rows=(allSSData||[]).filter(r=>{
+  const rows=(allSSData||[]).filter(r=>{
     if(!_isMySwapToAck(r))return false;
     if(myAckDateFrom){const d=parseDate(r.shiftDate);if(!d||d<new Date(myAckDateFrom))return false;}
     if(myAckDateTo){const d=parseDate(r.shiftDate);if(!d||d>new Date(myAckDateTo+"T23:59:59"))return false;}
     return true;
   });
-  rows=_sortRows([...rows],myAckSortKey,myAckSortDir);
-  _updateSortIcons("myackth-",myAckSortKey,myAckSortDir,["title","requestorName","teamLead","swapName","shiftDate","reqType","status","reason"]);
   const cnt=document.getElementById('myAckTableCount');
   if(cnt)cnt.textContent=`${rows.length} request${rows.length!==1?'s':''} to acknowledge`;
   const tbody=document.getElementById('myAckTableBody');if(!tbody)return;
-  if(!rows.length){tbody.innerHTML=`<tr><td colspan="12" class="empty-state"><p>No requests awaiting your acknowledgment.</p></td></tr>`;updateMyAckCount();return;}
+  if(!rows.length){tbody.innerHTML=`<tr><td colspan="10" class="empty-state"><p>No requests awaiting your acknowledgment.</p></td></tr>`;updateMyAckCount();return;}
   tbody.innerHTML=rows.map(r=>{
     const idx=allSSData.indexOf(r);
     const theirSched=[r.originalSchedule,r.originalRD].filter(Boolean).join(' || ')||'—';
@@ -4365,7 +4399,6 @@ function renderMyAckTable(){
       <td style="white-space:nowrap;font-size:12px">${escHtml(mySched)}</td>
       <td style="max-width:150px;white-space:normal;font-size:11.5px;color:var(--text-muted)">${escHtml(fmtSwapAck(r))}${_ackLabel2?`<br><em style="color:#0057C2">You: ${escHtml(_ackLabel2)}</em>`:''}</td>
       <td style="white-space:nowrap">${ssStatusBadge(r.status)}</td>
-      <td style="white-space:nowrap;font-size:12px">${escHtml(r.reason||'—')}</td>
       <td style="white-space:nowrap">
         ${_canAct
           ? `<button class="btn-approve-ss" data-ackidx="${idx}">Acknowledge</button>
@@ -4478,7 +4511,7 @@ async function sendSSNotification(rec, statusLabel, opts={}){
 <p>${isForAck?'Kindly go to the system to acknowledge this request. All parties involved — the swap partner and both Team Leaders — must acknowledge in the system. Once all parties have acknowledged, the request will move to <strong>PENDING</strong> for WFM approval.':statusLabel.toUpperCase()==='PENDING'?'All parties have acknowledged. This request is now <strong>PENDING</strong> for WFM approval.':'This is an update on your swap request.'}</p>
 ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:10px 14px;border-radius:0 4px 4px 0;font-size:13px;margin-top:8px"><strong>&#x2139; Note:</strong> Team Lead acknowledgment for this request was completed on behalf by <strong>WFM</strong>.</p><br>':''}
 <br>
-<p>You may view this request thru: <a href="https://macdc06.github.io/USD-Leave-Consumption-Report/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Slide/Swap Scheduling Tool</a></p>
+<p>You may view this request thru: <a href="https://static.ekx.cloud.sap/390e03c1-e96c-4551-b09d-396959a04b03/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Leave Consumption and Scheduling Tool</a></p>
 <br>
 <p style="color:#666;font-style:italic;font-size:12px">(This is an automated message, please do not reply)</p>
 <br>
@@ -4498,7 +4531,7 @@ ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:1
 </table>
 ${isForAck?'<p>Kindly log in to the system and go to the <strong>For My Acknowledgment</strong> tab to acknowledge this Slide request. Once acknowledged, the request will move to <strong>PENDING</strong> for approval.</p><br>':''}
 ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:10px 14px;border-radius:0 4px 4px 0;font-size:13px;margin-bottom:8px"><strong>&#x2139; Note:</strong> Team Lead acknowledgment for this request was completed on behalf by <strong>WFM</strong>.</p><br>':''}
-<p>You may view this request thru: <a href="https://macdc06.github.io/USD-Leave-Consumption-Report/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Slide/Swap Scheduling Tool</a></p>
+<p>You may view this request thru: <a href="https://static.ekx.cloud.sap/390e03c1-e96c-4551-b09d-396959a04b03/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Leave Consumption and Scheduling Tool</a></p>
 <br>
 <p style="color:#666;font-style:italic;font-size:12px">(This is an automated message, please do not reply)</p>
 <br>
@@ -4583,14 +4616,6 @@ async function submitSSRequest(){
     if(el){el.style.border="2px solid #CC0000";el.focus();el.addEventListener("input",()=>{el.style.border="";},{ once:true });}
     return;
   }
-  // 4-hour window check — WFM is exempt (filing on behalf of agent)
-  if(!isWFM()&&os&&rs&&!_schedWindowOk(os,rs)){
-    msg.textContent="\u26A0\uFE0F Warning! Outside of the 4-hour window. The requested schedule must be within 4 hours of the original schedule.";
-    msg.style.color="#CC0000";
-    const rsEl=document.getElementById("arfReqSched");
-    if(rsEl){rsEl.style.border="2px solid #CC0000";rsEl.focus();rsEl.addEventListener("change",()=>{rsEl.style.border="";},{ once:true });}
-    return;
-  }
   // Block agents from re-filing over an existing active request (edit prevention)
   if(currentUserRole==='agent'){
     const _dup=allSSData.filter(r=>{
@@ -4614,7 +4639,8 @@ async function submitSSRequest(){
   if(rs)f[SS_F.requestedSchedule]=rs;
   if(rrd)f[SS_F.requestedRD]=rrd;
   if(tl)f[SS_F.teamLead]=tl;
-  if(re)f[SS_F.reason]=re;
+  if(re)f[SS_F.agentRemarks]=re;
+  // Initialise acknowledgment tracker for both Slide and Swap
   f[SS_F.swapAck]="SP=;RTL=;STL=";
   if(isSwap){
     if(sn)f[SS_F.swapName]=sn;
@@ -5357,7 +5383,6 @@ function applyViewPreview(){
 
   // Apply simulated identity
   currentUserRole=role;currentUserEmail=email;currentUserName=person.name||email;
-  currentUserFunction=person.funcRaw||'';
 
   _applyRLSToLeaveData();
   _applyRLSToSSData();
@@ -5395,7 +5420,7 @@ function exitViewPreview(){
 
   // Restore admin identity & data
   currentUserRole=_prevRole;currentUserEmail=_prevEmail;currentUserName=_prevName;
-  currentUserFunction=_prevFunction;
+    currentUserFunction=_prevFunction||"";
   allLeaveData=[..._prevLeave];allFullData=[..._prevFull];
   allAdminData=[..._prevAdmin];allCalendarData=[..._prevCal];
   allSSData=[..._prevSS];
@@ -5608,25 +5633,6 @@ function seedAdmin(em){const l=getAdminList();if(!l.includes(em)){l.push(em);sav
 
 /* ══════════════ ROSTER / RLS MANAGEMENT ══════════════ */
 function isWFM(){return (currentUserFunction||'').toUpperCase()==='WFM';}
-
-/* ── Schedule 4-hour window helpers ── */
-function _parseSchedStart(sched){
-  if(!sched)return null;
-  const start=(sched.split('\u2013')[0]||sched.split('-')[0]||'').trim(); // split on en-dash
-  const m=start.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
-  if(!m)return null;
-  let h=parseInt(m[1]),min=parseInt(m[2]);
-  const ap=m[3].toUpperCase();
-  if(ap==='AM'&&h===12)h=0;
-  else if(ap==='PM'&&h!==12)h+=12;
-  return h*60+min;
-}
-function _schedWindowOk(origSched,reqSched){
-  const a=_parseSchedStart(origSched),b=_parseSchedStart(reqSched);
-  if(a===null||b===null)return true; // can't parse → allow
-  const diff=Math.abs(a-b);
-  return Math.min(diff,1440-diff)<=240; // circular distance, 4 h = 240 min
-}
 
 let rlsEditingEmail=null; // null = add mode, string = edit mode
 let rlsDeleteEmail=null;
