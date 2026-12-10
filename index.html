@@ -1625,15 +1625,15 @@ document.addEventListener("DOMContentLoaded", async function() {
                     <thead>
                       <tr>
                         <th>#</th>
-                        <th>Req. No.</th>
-                        <th>Requestor</th>
-                        <th>Team Lead</th>
-                        <th>Swap Name</th>
-                        <th>Shift Date</th>
+                        <th class="th-sortable" onclick="sortMyAckTable('title')">Req. No. <span class="th-sort-icon" id="mauth-title">⇅</span></th>
+                        <th class="th-sortable" onclick="sortMyAckTable('requestorName')">Requestor <span class="th-sort-icon" id="mauth-requestorName">⇅</span></th>
+                        <th class="th-sortable" onclick="sortMyAckTable('teamLead')">Team Lead <span class="th-sort-icon" id="mauth-teamLead">⇅</span></th>
+                        <th class="th-sortable" onclick="sortMyAckTable('swapName')">Swap Name <span class="th-sort-icon" id="mauth-swapName">⇅</span></th>
+                        <th class="th-sortable" onclick="sortMyAckTable('shiftDate')">Shift Date <span class="th-sort-icon" id="mauth-shiftDate">⇅</span></th>
                         <th>Their Schedule</th>
                         <th>Your Requested Schedule</th>
-                        <th>Reason</th>
-                        <th>Status</th>
+                        <th class="th-sortable" onclick="sortMyAckTable('status')">Status <span class="th-sort-icon" id="mauth-status">⇅</span></th>
+                        <th>Ack Status</th>
                         <th>Action</th>
                       </tr>
                     </thead>
@@ -3379,7 +3379,40 @@ function viewAllCalendar(){
     const dn=s==='available'?'Available':_esc(r.name);
     return `<tr><td style='color:#CCC;text-align:right'>${i+1}</td><td><strong>${dn}</strong></td><td>${_esc(r.group||'—')}</td><td>${_esc(tl||'—')}</td><td><span style='display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;background:${sc}20;color:${sc};border:1px solid ${sc}60'>${_esc(r.status||'—')}</span></td><td>${_fmtD(r.requestedDate)}</td><td>${_esc(r.leaveType||'—')}</td></tr>`;
   }).join('');
-  w.document.write(`<!DOCTYPE html><html><head><meta charset='UTF-8'/><title>Leave Calendar — ${monthLabel}</title><style>@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:13px;color:#1D2329;background:#F5F6F7;}.page-header{background:#00144A;color:#FFF;padding:20px 28px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px;}.title{font-size:22px;font-weight:700;margin-bottom:4px;}.meta{font-size:12px;color:rgba(255,255,255,.5);}.btn-print{background:#1B90FF;color:#FFF;border:none;border-radius:5px;padding:8px 18px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}.btn-print:hover{background:#0070F2;}.table-wrap{padding:20px 24px 32px;overflow-x:auto;}table{width:100%;border-collapse:collapse;background:#FFF;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08);}thead tr{background:#00144A;}thead th{color:#FFF;padding:10px 14px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}tbody tr{border-bottom:1px solid #F0F2F5;}tbody tr:hover{background:#EBF5FF;}tbody td{padding:9px 14px;vertical-align:middle;word-wrap:break-word;overflow-wrap:break-word;max-width:220px;}@media print{.btn-print{display:none;}body{background:#FFF;}}</style></head><body><div class='page-header'><div><div class='eyebrow'>USD MNL · Leave Management</div><div class='title'>Leave Calendar</div><div class='meta'>${filterDesc} &nbsp;·&nbsp; ${rows.length} record${rows.length!==1?'s':''}</div></div><button class='btn-print' onclick='window.print()'>Print / Save PDF</button></div><div class='table-wrap'><table><thead><tr><th>#</th><th>Name</th><th>Group</th><th>Team Lead</th><th>Status</th><th>Date</th><th>Leave Type</th></tr></thead><tbody>${rowsHtml}</tbody></table></div></body></html>`);
+  w.document.write(`<!DOCTYPE html><html><head><meta charset='UTF-8'/><title>Leave Calendar — ${monthLabel}</title><style>@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:13px;color:#1D2329;background:#F5F6F7;}.page-header{background:#00144A;color:#FFF;padding:20px 28px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px;}.title{font-size:22px;font-weight:700;margin-bottom:4px;}.meta{font-size:12px;color:rgba(255,255,255,.5);}.btn-print{background:#1B90FF;color:#FFF;border:none;border-radius:5px;padding:8px 18px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}.btn-print:hover{background:#0070F2;}.table-wrap{padding:20px 24px 32px;overflow-x:auto;}table{width:100%;border-collapse:collapse;background:#FFF;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08);}thead tr{background:#00144A;}thead th{color:#FFF;padding:10px 14px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}tbody tr{border-bottom:1px solid #F0F2F5;}tbody tr:hover{background:#EBF5FF;}tbody td{padding:9px 14px;vertical-align:middle;word-wrap:break-word;overflow-wrap:break-word;max-width:220px;}@media print{.btn-print{display:none;}body{background:#FFF;}}</style></head><body><div class='page-header'><div><div class='eyebrow'>USD MNL · Leave Management</div><div class='title'>Leave Calendar</div><div class='meta'>${filterDesc} &nbsp;·&nbsp; ${rows.length} record${rows.length!==1?'s':''}</div></div><button class='btn-print' onclick='window.print()'>Print / Save PDF</button></div><div class='table-wrap'><table><thead><tr><th>#</th><th>Name</th><th>Group</th><th>Team Lead</th><th>Status</th><th>Date</th><th>Leave Type</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
+<!-- ══ SS Reject Modal ══════════════════════════════════════════════ -->
+<div id="ssRejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+     z-index:9999;align-items:center;justify-content:center;padding:16px"
+     onclick="if(event.target.id==='ssRejectModal')closeSSRejectModal()">
+  <div style="background:#FFF;border-radius:10px;width:100%;max-width:460px;
+       box-shadow:0 8px 32px rgba(0,0,0,.22);overflow:hidden">
+    <div style="background:#CC0000;padding:14px 20px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="color:#FFF;font-weight:700;font-size:15px">Reject Request</div>
+        <div style="color:rgba(255,255,255,.65);font-size:12px" id="ssRejectSubtitle"></div>
+      </div>
+      <button onclick="closeSSRejectModal()"
+              style="background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;line-height:1">&#x2715;</button>
+    </div>
+    <div style="padding:20px 24px">
+      <label class="modal-label" style="display:block;margin-bottom:6px">
+        WFM Remarks <span style="color:#CC0000">*</span>
+        <span style="font-weight:400;color:#666;font-size:11px"> — reason for rejection</span>
+      </label>
+      <textarea id="ssRejectReason" rows="4" class="form-control"
+                placeholder="Enter the reason for rejecting this request…"
+                style="width:100%;resize:vertical"></textarea>
+      <p id="ssRejectMsg" style="font-size:12px;margin-top:8px;color:#CC0000;display:none"></p>
+    </div>
+    <div style="padding:0 24px 20px;display:flex;align-items:center;gap:12px">
+      <button class="btn-primary" id="btnSSRejectConfirm" onclick="confirmSSReject()"
+              style="background:#CC0000">Confirm Reject</button>
+      <button class="btn-secondary" onclick="closeSSRejectModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+</body></html>`);
   w.document.close();
 }
 /* ══════════════ ADMIN TAB ══════════════ */
@@ -3750,8 +3783,9 @@ function renderSSAdminTable(){
   const total=Math.ceil(rows.length/SS_ADMIN_PAGE_SIZE)||1;const start=(ssAdminPage-1)*SS_ADMIN_PAGE_SIZE;const page=rows.slice(start,start+SS_ADMIN_PAGE_SIZE);
   const tbody=document.getElementById("ssAdminTableBody");if(!tbody)return;
   if(!page.length){tbody.innerHTML=`<tr><td colspan="13" class="empty-state"><p>No pending records.</p></td></tr>`;document.getElementById("ssAdminPagination").innerHTML="";return;}
-  tbody.innerHTML=page.map((r,i)=>{const idx=allSSData.indexOf(r);return`<tr><td style="text-align:center;width:32px"><input type="checkbox" class="ss-admin-chk" data-idx="${idx}" onchange="ssAdminSelChange()" style="cursor:pointer;accent-color:#1B90FF"/></td><td style="color:var(--text-muted);white-space:nowrap">${start+i+1}</td><td style="white-space:nowrap"><strong>${escHtml(r.requestorName||r.title)}</strong></td><td style="white-space:nowrap;font-size:12px;color:var(--sap-blue-dark);font-weight:600">${escHtml(r.title||'—')}</td><td style="white-space:nowrap">${ssReqTypeBadge(r.reqType)}</td><td style="white-space:nowrap">${ssStatusBadge(r.status)}</td><td style="white-space:nowrap">${formatDate(r.shiftDate)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.originalSchedule)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.requestedSchedule)}</td><td style="white-space:nowrap"><strong>${escHtml(r.swapName)}</strong></td><td style="white-space:nowrap">${escHtml(r.teamLead)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.reason)}</td><td style="white-space:nowrap;text-align:right"><button class="btn-approve-ss" data-appridx="${idx}">Approve</button> <button class="btn-edit-record" data-idx="${idx}">Edit</button>${currentUserRole!=='tl'?` <button class="btn-delete-record" data-delidx="${idx}">Delete</button>`:''}</td></tr>`;}).join("");
+  tbody.innerHTML=page.map((r,i)=>{const idx=allSSData.indexOf(r);return`<tr><td style="text-align:center;width:32px"><input type="checkbox" class="ss-admin-chk" data-idx="${idx}" onchange="ssAdminSelChange()" style="cursor:pointer;accent-color:#1B90FF"/></td><td style="color:var(--text-muted);white-space:nowrap">${start+i+1}</td><td style="white-space:nowrap"><strong>${escHtml(r.requestorName||r.title)}</strong></td><td style="white-space:nowrap;font-size:12px;color:var(--sap-blue-dark);font-weight:600">${escHtml(r.title||'—')}</td><td style="white-space:nowrap">${ssReqTypeBadge(r.reqType)}</td><td style="white-space:nowrap">${ssStatusBadge(r.status)}</td><td style="white-space:nowrap">${formatDate(r.shiftDate)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.originalSchedule)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.requestedSchedule)}</td><td style="white-space:nowrap"><strong>${escHtml(r.swapName)}</strong></td><td style="white-space:nowrap">${escHtml(r.teamLead)}</td><td style="white-space:nowrap;font-size:12px">${escHtml(r.reason)}</td><td style="white-space:nowrap;text-align:right"><button class="btn-approve-ss" data-appridx="${idx}">Approve</button> <button class="btn-reject-ss" data-rejectidx="${idx}" style="background:#CC0000;color:#FFF;border:none;border-radius:3px;padding:3px 10px;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap">Reject</button> <button class="btn-edit-record" data-idx="${idx}">Edit</button>${currentUserRole!=='tl'?` <button class="btn-delete-record" data-delidx="${idx}">Delete</button>`:''}</td></tr>`;}).join("");
   tbody.querySelectorAll(".btn-approve-ss[data-appridx]").forEach(btn=>btn.addEventListener("click",()=>approveSSRequest(+btn.dataset.appridx)));
+  tbody.querySelectorAll(".btn-reject-ss[data-rejectidx]").forEach(btn=>btn.addEventListener("click",()=>openSSRejectModal(+btn.dataset.rejectidx)));
   tbody.querySelectorAll(".btn-edit-record[data-idx]").forEach(btn=>btn.addEventListener("click",()=>openSSEditModal(+btn.dataset.idx)));
   if(currentUserRole!=='tl') tbody.querySelectorAll(".btn-delete-record[data-delidx]").forEach(btn=>btn.addEventListener("click",()=>confirmSSDelete(+btn.dataset.delidx)));
   renderPagination(document.getElementById("ssAdminPagination"),ssAdminPage,total,(p)=>{ssAdminPage=p;renderSSAdminTable();});
@@ -3904,6 +3938,54 @@ async function approveSelectedSSRequests(){
 
 /* ── SS Approve All (kept for reference, replaced by selection) ── */
 async function approveAllSSRequests(){approveSelectedSSRequests();}
+
+
+/* ══ SS Reject ══════════════════════════════════════════════════════ */
+let _ssRejectIdx = -1;
+
+function openSSRejectModal(idx){
+  if(!isAdmin()&&!isWFM()){showToast("Access denied.");return;}
+  const r=allSSData[idx];if(!r)return;
+  _ssRejectIdx=idx;
+  document.getElementById("ssRejectSubtitle").textContent=
+    (r.requestorName||r.title||"")+(r._itemId?"  ·  "+r.title:"");
+  document.getElementById("ssRejectReason").value="";
+  document.getElementById("ssRejectMsg").style.display="none";
+  document.getElementById("btnSSRejectConfirm").disabled=false;
+  document.getElementById("ssRejectModal").style.display="flex";
+  setTimeout(()=>document.getElementById("ssRejectReason").focus(),80);
+}
+function closeSSRejectModal(){
+  document.getElementById("ssRejectModal").style.display="none";
+  _ssRejectIdx=-1;
+}
+async function confirmSSReject(){
+  const r=allSSData[_ssRejectIdx];if(!r)return;
+  const reason=document.getElementById("ssRejectReason").value.trim();
+  const msg=document.getElementById("ssRejectMsg");
+  if(!reason){
+    msg.textContent="Please enter a reason for rejection.";
+    msg.style.display="block";return;
+  }
+  const btn=document.getElementById("btnSSRejectConfirm");
+  btn.disabled=true;btn.textContent="Rejecting…";
+  const url=`https://graph.microsoft.com/v1.0/sites/${ssSiteIdCache}/lists/${LIST_SS_ID}/items/${r._itemId}/fields`;
+  try{
+    await graphPatch(url,{[SS_F.status]:"REJECTED",[SS_F.agentRemarks]:reason});
+    r.status="REJECTED"; r.agentRemarks=reason;
+    ssAdminData=allSSData.filter(r2=>(r2.status||"").trim().toUpperCase()==="PENDING"
+      ||(r2.status||"").trim().toUpperCase()==="FOR ACKNOWLEDGEMENT");
+    sendSSNotification(r,"REJECTED").catch(()=>{});
+    logSSActivity("Edited",r,"REJECTED","Rejected: "+reason).catch(()=>{});
+    renderSSAdminTable(); ssApplyFilters();
+    showToast("Request rejected.");
+    closeSSRejectModal();
+  }catch(e){
+    msg.textContent="Reject failed: "+e.message.slice(0,100);
+    msg.style.display="block";
+    btn.disabled=false;btn.textContent="Confirm Reject";
+  }
+}
 
 /* ── SS Approve (single) ── */
 async function approveSSRequest(idx){
@@ -4383,6 +4465,14 @@ function updateMyAckCount(){
   const b=document.getElementById('myAckCount');
   if(b){ if(n>0){b.textContent=n;b.style.display='inline-block';} else {b.style.display='none';} }
 }
+let myAckSortKey='shiftDate', myAckSortDir=1;
+function sortMyAckTable(key){
+  if(myAckSortKey===key){myAckSortDir*=-1;}else{myAckSortKey=key;myAckSortDir=1;}
+  document.querySelectorAll('.th-sort-icon[id^="mauth-"]').forEach(el=>el.textContent='⇅');
+  const ic=document.getElementById('mauth-'+key);if(ic)ic.textContent=myAckSortDir===1?'▲':'▼';
+  renderMyAckTable();
+}
+
 function renderMyAckTable(){
   myAckDateFrom=document.getElementById("myAckDateFrom")?.value||"";
   myAckDateTo=document.getElementById("myAckDateTo")?.value||"";
@@ -4391,6 +4481,12 @@ function renderMyAckTable(){
     if(myAckDateFrom){const d=parseDate(r.shiftDate);if(!d||d<new Date(myAckDateFrom))return false;}
     if(myAckDateTo){const d=parseDate(r.shiftDate);if(!d||d>new Date(myAckDateTo+"T23:59:59"))return false;}
     return true;
+  });
+  /* Sort */
+  rows.sort((a,b)=>{
+    let av=a[myAckSortKey]||'', bv=b[myAckSortKey]||'';
+    if(myAckSortKey==='shiftDate'){av=parseDate(av)?.getTime()||0;bv=parseDate(bv)?.getTime()||0;}
+    return av<bv?-myAckSortDir:av>bv?myAckSortDir:0;
   });
   const cnt=document.getElementById('myAckTableCount');
   if(cnt)cnt.textContent=`${rows.length} request${rows.length!==1?'s':''} to acknowledge`;
@@ -4419,8 +4515,8 @@ function renderMyAckTable(){
       <td style="white-space:nowrap">${formatDate(r.shiftDate)}</td>
       <td style="white-space:nowrap;font-size:12px">${escHtml(theirSched)}</td>
       <td style="white-space:nowrap;font-size:12px">${escHtml(mySched)}</td>
-      <td style="max-width:150px;white-space:normal;font-size:11.5px;color:var(--text-muted)">${escHtml(fmtSwapAck(r))}${_ackLabel2?`<br><em style="color:#0057C2">You: ${escHtml(_ackLabel2)}</em>`:''}</td>
       <td style="white-space:nowrap">${ssStatusBadge(r.status)}</td>
+      <td style="max-width:150px;white-space:normal;font-size:11.5px;color:var(--text-muted)">${escHtml(fmtSwapAck(r))}${_ackLabel2?`<br><em style="color:#0057C2">You: ${escHtml(_ackLabel2)}</em>`:''}</td>
       <td style="white-space:nowrap">
         ${_canAct
           ? `<button class="btn-approve-ss" data-ackidx="${idx}">Acknowledge</button>
