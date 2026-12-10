@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
   <title>USD MNL - Leave Consumption and Scheduling Tool</title>
   <!-- EKX Pages: Microsoft Graph is routed through the callRpc proxy; no direct Graph/MSAL origins needed -->
-<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://alcdn.msauth.net https://alcdn.msauthimages.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://*.sharepoint.com https://*.logic.azure.com"/>
+<meta http-equiv="Content-Security-Policy" content="script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://alcdn.msauth.net https://alcdn.msauthimages.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://sap.sharepoint.com https://*.logic.azure.com"/>
   <script>(function(){try{var t=localStorage.getItem("usd_dashboard_theme_v1")||"light";document.documentElement.setAttribute("data-theme",t);}catch(e){}})()</script>
   <script src="https://alcdn.msauth.net/browser/2.38.1/js/msal-browser.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
@@ -772,7 +772,9 @@ function _sapLogoSVG(gid, style='') {
       </svg>
     </div>
     <div class="header-divider"></div>
-    <div class="header-module">USD MNL - Leave Consumption and Scheduling Tool</div>
+    <div class="header-module">USD MNL - Leave Consumption and Scheduling Tool
+      <span style="display:block;font-size:10px;font-weight:400;color:rgba(255,255,255,.55);letter-spacing:.04em;margin-top:1px">Reports and Analytics Team</span>
+    </div>
   </div>
   <div style="display:flex;align-items:center;gap:0">
     <div id="headerTheme">
@@ -1420,7 +1422,7 @@ function _sapLogoSVG(gid, style='') {
             </div>
           </div><!-- /dashboardContent -->
         </div><!-- /page-wrapper -->
-        <div class="footer">USD MNL &nbsp;&middot;&nbsp; Leave Consumption and Scheduling Tool &nbsp;&middot;&nbsp; EKX Pages Edition &nbsp;&middot;&nbsp; Powered by Microsoft Graph via EKX</div>
+        <div class="footer">USD MNL &nbsp;&middot;&nbsp; Leave Consumption and Scheduling Tool &nbsp;&middot;&nbsp; Reports and Analytics Team</div>
 <script>
 // Auto sign-in: if already authenticated via MSAL, skip the login screen.
 document.addEventListener("DOMContentLoaded", async function() {
@@ -1851,7 +1853,7 @@ document.addEventListener("DOMContentLoaded", async function() {
             </div><!-- /ss-tab-admin -->
           </div><!-- /ssDashboardContent -->
         </div><!-- /page-wrapper -->
-        <div class="footer">USD MNL &nbsp;&middot;&nbsp; Slide / Swap Scheduling Tool</div>
+        <div class="footer">USD MNL &nbsp;&middot;&nbsp; Slide / Swap Scheduling Tool &nbsp;&middot;&nbsp; Reports and Analytics Team</div>
       </div><!-- /section-slideswap -->
 
     </div><!-- /main-area -->
@@ -2247,7 +2249,7 @@ const MSAL_CONFIG = {
     authority: "https://login.microsoftonline.com/42f7676c-f455-423c-82f6-dc2d99791af7",
     redirectUri: window.location.href.split("?")[0]
   },
-  cache: { cacheLocation: "localStorage", storeAuthStateInCookie: false }
+  cache: { cacheLocation: "sessionStorage", storeAuthStateInCookie: false }
 };
 const SCOPES = ["User.Read","Sites.ReadWrite.All","Files.ReadWrite.All","Mail.Send"];
 
@@ -2630,7 +2632,7 @@ async function loadData() {
     populateRLSFilters();
     console.log(`[RLS] Sample entry:`,Object.values(rlsData)[0]||'(none)');
     // ── Determine role & gate access ──
-    currentUserRole=currentUserEmail==='mac.dela.cruz@sap.com'?'author':(rlsData[currentUserEmail]||{}).role||null;
+    currentUserRole=(rlsData[currentUserEmail]||{}).role||null;
     if(!currentUserRole){
       showLoading(false);
       document.getElementById("mainContent").style.display="none";
