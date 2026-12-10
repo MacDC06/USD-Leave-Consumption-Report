@@ -3380,37 +3380,7 @@ function viewAllCalendar(){
     return `<tr><td style='color:#CCC;text-align:right'>${i+1}</td><td><strong>${dn}</strong></td><td>${_esc(r.group||'—')}</td><td>${_esc(tl||'—')}</td><td><span style='display:inline-block;padding:2px 10px;border-radius:10px;font-size:11px;font-weight:600;background:${sc}20;color:${sc};border:1px solid ${sc}60'>${_esc(r.status||'—')}</span></td><td>${_fmtD(r.requestedDate)}</td><td>${_esc(r.leaveType||'—')}</td></tr>`;
   }).join('');
   w.document.write(`<!DOCTYPE html><html><head><meta charset='UTF-8'/><title>Leave Calendar — ${monthLabel}</title><style>@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');*{box-sizing:border-box;margin:0;padding:0;}body{font-family:'IBM Plex Sans','Segoe UI',Arial,sans-serif;font-size:13px;color:#1D2329;background:#F5F6F7;}.page-header{background:#00144A;color:#FFF;padding:20px 28px 22px;display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;}.eyebrow{font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4);margin-bottom:6px;}.title{font-size:22px;font-weight:700;margin-bottom:4px;}.meta{font-size:12px;color:rgba(255,255,255,.5);}.btn-print{background:#1B90FF;color:#FFF;border:none;border-radius:5px;padding:8px 18px;font-size:12px;font-weight:600;font-family:inherit;cursor:pointer;}.btn-print:hover{background:#0070F2;}.table-wrap{padding:20px 24px 32px;overflow-x:auto;}table{width:100%;border-collapse:collapse;background:#FFF;border-radius:6px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.08);}thead tr{background:#00144A;}thead th{color:#FFF;padding:10px 14px;text-align:left;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;}tbody tr{border-bottom:1px solid #F0F2F5;}tbody tr:hover{background:#EBF5FF;}tbody td{padding:9px 14px;vertical-align:middle;word-wrap:break-word;overflow-wrap:break-word;max-width:220px;}@media print{.btn-print{display:none;}body{background:#FFF;}}</style></head><body><div class='page-header'><div><div class='eyebrow'>USD MNL · Leave Management</div><div class='title'>Leave Calendar</div><div class='meta'>${filterDesc} &nbsp;·&nbsp; ${rows.length} record${rows.length!==1?'s':''}</div></div><button class='btn-print' onclick='window.print()'>Print / Save PDF</button></div><div class='table-wrap'><table><thead><tr><th>#</th><th>Name</th><th>Group</th><th>Team Lead</th><th>Status</th><th>Date</th><th>Leave Type</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>
-<!-- ══ SS Reject Modal ══════════════════════════════════════════════ -->
-<div id="ssRejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
-     z-index:9999;align-items:center;justify-content:center;padding:16px"
-     onclick="if(event.target.id==='ssRejectModal')closeSSRejectModal()">
-  <div style="background:#FFF;border-radius:10px;width:100%;max-width:460px;
-       box-shadow:0 8px 32px rgba(0,0,0,.22);overflow:hidden">
-    <div style="background:#CC0000;padding:14px 20px;display:flex;align-items:center;justify-content:space-between">
-      <div>
-        <div style="color:#FFF;font-weight:700;font-size:15px">Reject Request</div>
-        <div style="color:rgba(255,255,255,.65);font-size:12px" id="ssRejectSubtitle"></div>
-      </div>
-      <button onclick="closeSSRejectModal()"
-              style="background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;line-height:1">&#x2715;</button>
-    </div>
-    <div style="padding:20px 24px">
-      <label class="modal-label" style="display:block;margin-bottom:6px">
-        WFM Remarks <span style="color:#CC0000">*</span>
-        <span style="font-weight:400;color:#666;font-size:11px"> — reason for rejection</span>
-      </label>
-      <textarea id="ssRejectReason" rows="4" class="form-control"
-                placeholder="Enter the reason for rejecting this request…"
-                style="width:100%;resize:vertical"></textarea>
-      <p id="ssRejectMsg" style="font-size:12px;margin-top:8px;color:#CC0000;display:none"></p>
-    </div>
-    <div style="padding:0 24px 20px;display:flex;align-items:center;gap:12px">
-      <button class="btn-primary" id="btnSSRejectConfirm" onclick="confirmSSReject()"
-              style="background:#CC0000">Confirm Reject</button>
-      <button class="btn-secondary" onclick="closeSSRejectModal()">Cancel</button>
-    </div>
-  </div>
-</div>
+
 
 </body></html>`);
   w.document.close();
@@ -6630,5 +6600,38 @@ function closeMobNav(){
   });
 })();
 </script>
+
+<!-- ══ SS Reject Modal ══════════════════════════════════════════════ -->
+<div id="ssRejectModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);
+     z-index:9999;align-items:center;justify-content:center;padding:16px"
+     onclick="if(event.target.id==='ssRejectModal')closeSSRejectModal()">
+  <div style="background:#FFF;border-radius:10px;width:100%;max-width:460px;
+       box-shadow:0 8px 32px rgba(0,0,0,.22);overflow:hidden">
+    <div style="background:#CC0000;padding:14px 20px;display:flex;align-items:center;justify-content:space-between">
+      <div>
+        <div style="color:#FFF;font-weight:700;font-size:15px">Reject Request</div>
+        <div style="color:rgba(255,255,255,.65);font-size:12px" id="ssRejectSubtitle"></div>
+      </div>
+      <button onclick="closeSSRejectModal()"
+              style="background:none;border:none;color:rgba(255,255,255,.8);font-size:20px;cursor:pointer;line-height:1">&#x2715;</button>
+    </div>
+    <div style="padding:20px 24px">
+      <label class="modal-label" style="display:block;margin-bottom:6px">
+        WFM Remarks <span style="color:#CC0000">*</span>
+        <span style="font-weight:400;color:#666;font-size:11px"> — reason for rejection</span>
+      </label>
+      <textarea id="ssRejectReason" rows="4" class="form-control"
+                placeholder="Enter the reason for rejecting this request…"
+                style="width:100%;resize:vertical"></textarea>
+      <p id="ssRejectMsg" style="font-size:12px;margin-top:8px;color:#CC0000;display:none"></p>
+    </div>
+    <div style="padding:0 24px 20px;display:flex;align-items:center;gap:12px">
+      <button class="btn-primary" id="btnSSRejectConfirm" onclick="confirmSSReject()"
+              style="background:#CC0000">Confirm Reject</button>
+      <button class="btn-secondary" onclick="closeSSRejectModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
