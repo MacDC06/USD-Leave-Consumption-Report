@@ -1832,15 +1832,16 @@ document.addEventListener("DOMContentLoaded", async function() {
                       <thead>
                         <tr>
                           <th>#</th>
-                          <th>Timestamp</th>
-                          <th>Activity</th>
-                          <th>Request No.</th>
-                          <th>Type</th>
-                          <th>Requestor</th>
-                          <th>Status</th>
-                          <th>Shift Date</th>
-                          <th>Performed By</th>
+                          <th class="th-sortable" onclick="sortSSHistory('timestamp')">Timestamp <span class="th-sort-icon" id="hsth-timestamp">▼</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('activity')">Activity <span class="th-sort-icon" id="hsth-activity">⇅</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('reqNum')">Request No. <span class="th-sort-icon" id="hsth-reqNum">⇅</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('reqType')">Type <span class="th-sort-icon" id="hsth-reqType">⇅</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('requestorName')">Requestor <span class="th-sort-icon" id="hsth-requestorName">⇅</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('status')">Status <span class="th-sort-icon" id="hsth-status">⇅</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('shiftDate')">Shift Date <span class="th-sort-icon" id="hsth-shiftDate">⇅</span></th>
+                          <th class="th-sortable" onclick="sortSSHistory('performedBy')">Performed By <span class="th-sort-icon" id="hsth-performedBy">⇅</span></th>
                           <th>Remarks</th>
+                          <th style="text-align:right">Actions</th>
                         </tr>
                       </thead>
                       <tbody id="ssHistoryBody"></tbody>
@@ -2829,6 +2830,7 @@ function applyFilters() {
     if(leaveDateTo){if(!d||d>new Date(leaveDateTo+"T23:59:59"))return false;}
     return true;
   });
+  rows=[...rows].sort((a,b)=>{let av=a[histSortKey]||'',bv=b[histSortKey]||'';return av<bv?-histSortDir:av>bv?histSortDir:0;});
   currentPage=1; populateRecordsFilterDropdowns(); renderTable();
 
   /* ── Entitlement tab – also sync per-tab dropdown so it shows correct value,
@@ -4179,7 +4181,8 @@ async function loadSSHistory(){
     const data=await res.json();
     const allVals=data.values||[];
     // Row 0 = headers, rows 1+ = data
-    ssHistoryData=allVals.slice(1).filter(v=>v[0]||v[1]).map(v=>({
+    ssHistoryData=allVals.slice(1).filter(v=>v[0]||v[1]).map((v,i)=>({
+      _rowIdx:i+2,
       timestamp:v[0]||'',activity:v[1]||'',reqNum:v[2]||'',reqType:v[3]||'',
       requestorName:v[4]||'',status:v[5]||'',shiftDate:v[6]||'',performedBy:v[7]||'',remarks:v[8]||''
     })).reverse(); // newest first
@@ -4196,11 +4199,18 @@ function clearHistFilters(){
   ssHistoryPage=1;renderSSHistory();
 }
 
+let histSortKey='timestamp',histSortDir=-1;
+function sortSSHistory(k){
+  if(histSortKey===k){histSortDir*=-1;}else{histSortKey=k;histSortDir=1;}
+  document.querySelectorAll('.th-sort-icon[id^="hsth-"]').forEach(e=>e.textContent='⇅');
+  const ic=document.getElementById('hsth-'+k);if(ic)ic.textContent=histSortDir===1?'▲':'▼';
+  renderSSHistory();
+}
 function renderSSHistory(){
   const actF=(document.getElementById('histActivityFilter')?.value||'').toLowerCase();
   const typF=(document.getElementById('histTypeFilter')?.value||'').toLowerCase();
   const nmF=(document.getElementById('histNameFilter')?.value||'').toLowerCase().trim();
-  const rows=ssHistoryData.filter(r=>{
+  let rows=ssHistoryData.filter(r=>{
     if(actF&&(r.activity||'').toLowerCase()!==actF)return false;
     if(typF&&(r.reqType||'').toLowerCase()!==typF)return false;
     if(nmF&&!(r.requestorName||'').toLowerCase().includes(nmF)&&!(r.reqNum||'').toLowerCase().includes(nmF))return false;
@@ -4213,7 +4223,7 @@ function renderSSHistory(){
   const start=(ssHistoryPage-1)*HIST_PAGE;
   const page=rows.slice(start,start+HIST_PAGE);
   const tbody=document.getElementById('ssHistoryBody');if(!tbody)return;
-  if(!page.length){tbody.innerHTML=`<tr><td colspan="10" class="empty-state"><p>No history entries found.</p></td></tr>`;document.getElementById('ssHistoryPagination').innerHTML='';return;}
+  if(!page.length){tbody.innerHTML=`<tr><td colspan="11" class="empty-state"><p>No history entries found.</p></td></tr>`;document.getElementById('ssHistoryPagination').innerHTML='';return;}
   tbody.innerHTML=page.map((r,i)=>{
     const actBadge=r.activity==='Submitted'?'badge-approved':r.activity==='Deleted'?'badge-status-rejected':'badge-reqtype';
     return`<tr>
@@ -4227,8 +4237,11 @@ function renderSSHistory(){
       <td style="font-size:12px">${escHtml(r.shiftDate)}</td>
       <td style="font-size:11px;color:var(--text-muted)">${escHtml(r.performedBy)}</td>
       <td style="max-width:180px;white-space:normal;font-size:12px">${escHtml(r.remarks)}</td>
+      <td style="white-space:nowrap;text-align:right"><button class="btn-edit-record" data-histidx="${start+i}" style="padding:4px 10px;font-size:11px">Edit</button> <button class="btn-delete-record" data-histdelidx="${start+i}" style="padding:4px 10px;font-size:11px">Delete</button></td>
     </tr>`;
   }).join('');
+  tbody.querySelectorAll('[data-histidx]').forEach(b=>b.addEventListener('click',()=>openHistEditModal(+b.dataset.histidx,rows)));
+  tbody.querySelectorAll('[data-histdelidx]').forEach(b=>b.addEventListener('click',()=>deleteHistRow(+b.dataset.histdelidx,rows)));
   renderPagination(document.getElementById('ssHistoryPagination'),ssHistoryPage,total,(p)=>{ssHistoryPage=p;renderSSHistory();});
 }
 
@@ -6643,5 +6656,5 @@ function closeMobNav(){
   </div>
 </div>
 
-</body>
+<div id="histEditModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:16px" onclick="if(event.target.id==='histEditModal')closeHistEditModal()"><div style="background:#FFF;border-radius:10px;width:100%;max-width:460px;box-shadow:0 8px 32px rgba(0,0,0,.22);overflow:hidden"><div style="background:#003459;padding:14px 20px;display:flex;align-items:center;justify-content:space-between"><div><div style="color:#FFF;font-weight:700;font-size:15px">Edit History Entry</div><div style="color:rgba(255,255,255,.55);font-size:12px"><span id="histEditReqNum"></span> &nbsp;&middot;&nbsp; <span id="histEditTimestamp"></span></div></div><button onclick="closeHistEditModal()" style="background:none;border:none;color:rgba(255,255,255,.7);font-size:20px;cursor:pointer;line-height:1">&#x2715;</button></div><div style="padding:20px 24px;display:flex;flex-direction:column;gap:14px"><div><label class="modal-label">Activity</label><select class="form-control" id="histEditActivity"><option>Submitted</option><option>Edited</option><option>Deleted</option><option>Approved</option><option>Rejected</option></select></div><div><label class="modal-label">Status</label><input class="form-control" id="histEditStatus" placeholder="e.g. APPROVED"></div><div><label class="modal-label">Remarks</label><textarea class="form-control" id="histEditRemarks" rows="3" style="width:100%;resize:vertical"></textarea></div><p id="histEditMsg" style="font-size:12px;color:#CC0000;display:none;margin:0"></p></div><div style="padding:0 24px 20px;display:flex;align-items:center;gap:12px"><button class="btn-primary" id="btnHistEditSave" onclick="saveHistEdit()">Save Changes</button><button class="btn-secondary" onclick="closeHistEditModal()">Cancel</button></div></div></div></body>
 </html>
