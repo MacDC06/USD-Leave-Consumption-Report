@@ -4575,6 +4575,7 @@ async function sendSSNotification(rec, statusLabel, opts={}){
     const verb=isFiling?'has been filed with':'has been updated with';
     // Status display label
     const displayStatus=isForAck?'For Acknowledgement':statusLabel.toUpperCase();
+    const isRejected=statusLabel.toUpperCase()==='REJECTED';
 
     let body='';
     if(isSwapType){
@@ -4588,6 +4589,7 @@ async function sendSSNotification(rec, statusLabel, opts={}){
 <table style="border-collapse:collapse;margin:16px 0;min-width:320px">
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">REQUEST NUMBER</td><td style="padding:2px 0">: <strong>${escHtml(reqNum)}</strong></td></tr>
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">STATUS</td><td style="padding:2px 0">: <strong>${escHtml(displayStatus)}</strong></td></tr>
+  ${isRejected&&rec.agentRemarks?`<tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#CC0000;white-space:nowrap">WFM REMARKS</td><td style="padding:2px 0;color:#CC0000">: <strong>${escHtml(rec.agentRemarks)}</strong></td></tr>`:''}
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">REQUESTED DATE</td><td style="padding:2px 0">: ${escHtml(shiftDate)}</td></tr>
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">ACKNOWLEDGED</td><td style="padding:2px 0">: ${escHtml(ackVal)}</td></tr>
 </table>
@@ -4601,7 +4603,7 @@ async function sendSSNotification(rec, statusLabel, opts={}){
 <p>${isForAck?'Kindly go to the system to acknowledge this request. All parties involved — the swap partner and both Team Leaders — must acknowledge in the system. Once all parties have acknowledged, the request will move to <strong>PENDING</strong> for WFM approval.':statusLabel.toUpperCase()==='PENDING'?'All parties have acknowledged. This request is now <strong>PENDING</strong> for WFM approval.':'This is an update on your swap request.'}</p>
 ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:10px 14px;border-radius:0 4px 4px 0;font-size:13px;margin-top:8px"><strong>&#x2139; Note:</strong> Team Lead acknowledgment for this request was completed on behalf by <strong>WFM</strong>.</p><br>':''}
 <br>
-<p>You may view this request thru: <a href="https://static.ekx.cloud.sap/390e03c1-e96c-4551-b09d-396959a04b03/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Leave Consumption and Scheduling Tool</a></p>
+<p>You may view this request thru: <a href="https://macdc06.github.io/USD-Leave-Consumption-Report/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Leave Consumption and Scheduling Tool</a></p>
 <br>
 <p style="color:#666;font-style:italic;font-size:12px">(This is an automated message, please do not reply)</p>
 <br>
@@ -4616,12 +4618,13 @@ ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:1
 <table style="border-collapse:collapse;margin:16px 0;min-width:320px">
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">REQUEST NUMBER</td><td style="padding:2px 0">: <strong>${escHtml(reqNum)}</strong></td></tr>
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">STATUS</td><td style="padding:2px 0">: <strong>${escHtml(displayStatus)}</strong></td></tr>
+  ${isRejected&&rec.agentRemarks?`<tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#CC0000;white-space:nowrap">WFM REMARKS</td><td style="padding:2px 0;color:#CC0000">: <strong>${escHtml(rec.agentRemarks)}</strong></td></tr>`:''}
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">REQUESTED DATE</td><td style="padding:2px 0">: ${escHtml(shiftDate)}</td></tr>
   <tr><td style="padding:2px 16px 2px 0;font-weight:700;color:#00144A;white-space:nowrap">REQUESTED SCHEDULE</td><td style="padding:2px 0">: ${escHtml(schedule)}</td></tr>
 </table>
 ${isForAck?'<p>Kindly log in to the system and go to the <strong>For My Acknowledgment</strong> tab to acknowledge this Slide request. Once acknowledged, the request will move to <strong>PENDING</strong> for approval.</p><br>':''}
 ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:10px 14px;border-radius:0 4px 4px 0;font-size:13px;margin-bottom:8px"><strong>&#x2139; Note:</strong> Team Lead acknowledgment for this request was completed on behalf by <strong>WFM</strong>.</p><br>':''}
-<p>You may view this request thru: <a href="https://static.ekx.cloud.sap/390e03c1-e96c-4551-b09d-396959a04b03/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Leave Consumption and Scheduling Tool</a></p>
+<p>You may view this request thru: <a href="https://macdc06.github.io/USD-Leave-Consumption-Report/" style="color:#1B90FF;font-weight:700;text-decoration:none">USD MNL - Leave Consumption and Scheduling Tool</a></p>
 <br>
 <p style="color:#666;font-style:italic;font-size:12px">(This is an automated message, please do not reply)</p>
 <br>
@@ -4668,6 +4671,11 @@ ${isWFMAck?'<p style="background:#EAF4FF;border-left:4px solid #1B90FF;padding:1
       showToast('Email notification failed ('+res.status+'). Check console for details.');
     } else {
       console.log('[EMAIL] Notification sent:',reqNum,statusLabel);
+      /* Fire Teams PA DMs (non-blocking) */
+      if(_TEAMS_ENABLED){
+        const _paPayload=_buildTeamsPayload(rec,statusLabel,isSwapType,typeName,reqNum,shiftDate,isWFMAck);
+        toR.forEach(t=>_sendTeamsNotif(t.emailAddress.address,_paPayload));
+      }
     }
   }catch(e){console.warn('[EMAIL] Notification error:',e.message);}
 }
