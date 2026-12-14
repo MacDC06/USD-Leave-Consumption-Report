@@ -2830,7 +2830,6 @@ function applyFilters() {
     if(leaveDateTo){if(!d||d>new Date(leaveDateTo+"T23:59:59"))return false;}
     return true;
   });
-  rows=[...rows].sort((a,b)=>{let av=a[histSortKey]||'',bv=b[histSortKey]||'';return av<bv?-histSortDir:av>bv?histSortDir:0;});
   currentPage=1; populateRecordsFilterDropdowns(); renderTable();
 
   /* ── Entitlement tab – also sync per-tab dropdown so it shows correct value,
@@ -4216,6 +4215,7 @@ function renderSSHistory(){
     if(nmF&&!(r.requestorName||'').toLowerCase().includes(nmF)&&!(r.reqNum||'').toLowerCase().includes(nmF))return false;
     return true;
   });
+  rows=[...rows].sort((a,b)=>{let av=a[histSortKey]||'',bv=b[histSortKey]||'';return av<bv?-histSortDir:av>bv?histSortDir:0;});
   const cnt=document.getElementById('ssHistoryCount');
   if(cnt)cnt.textContent=`${rows.length} entr${rows.length!==1?'ies':'y'}`;
   const total=Math.ceil(rows.length/HIST_PAGE)||1;
